@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farm Inputs Sales and Stock Dashboard</title>
+<style>
+:root{color-scheme:light;--page:#f5f6f8;--card:#fff;--ink:#191919;--soft:#5f6368;--line:#e4e6ea;--bar:#257de0;--crit:#dc3c3d;--good:#0aac23}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101114;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#33353a;--bar:#338ced}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 16px 48px}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 2px}
+p{margin:0;color:var(--soft)}.note{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}label{font-size:13px;color:var(--soft)}select{display:block;margin-top:4px;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.k{grid-column:span 3}.k b{display:block;font-size:26px;font-weight:650}.w{grid-column:span 12}.h{grid-column:span 6}
+@media(max-width:760px){.k{grid-column:span 6}.h{grid-column:span 12}}
+svg{display:block;width:100%;height:auto;margin-top:10px}svg text{fill:var(--soft);font-size:12px}
+.row{display:grid;grid-template-columns:130px 1fr 76px;gap:8px;align-items:center;margin-top:9px;font-size:14px}.track i{display:block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}th{color:var(--soft);font-weight:600}
+.heat td{border:2px solid var(--card);text-align:center;padding:7px 4px;min-width:46px}.heat td:first-child{text-align:left}
+.tag::before{content:"▲ ";color:var(--crit)}.ok::before{content:"● ";color:var(--good)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:6px 9px;border-radius:6px;font-size:13px;display:none;z-index:9}
+</style></head><body><main>
+<h1>Farm Inputs Sales and Stock Dashboard</h1>
+<p>Alaika Sadana · Python, SQL and JavaScript · January to December 2025</p>
+<div class="note"><b>Sample data.</b> These orders are made up to show the method. They are not any company's real sales.</div>
+<div class="filters"><label>Category<select id="cat"></select></label><label>State<select id="st"></select></label></div>
+<div class="grid">
+<div class="card k"><p>Delivered sales</p><b id="k1"></b></div><div class="card k"><p>Orders</p><b id="k2"></b></div><div class="card k"><p>Returned</p><b id="k3"></b></div><div class="card k"><p>Cancelled</p><b id="k4"></b></div>
+<div class="card w"><h2 id="lt"></h2><p>Delivered sales by month, in ₹ lakh</p><div id="line"></div></div>
+<div class="card h"><h2>Sales by category</h2><p>₹ lakh, for the selected state</p><div id="bc"></div></div>
+<div class="card h"><h2>Sales by state</h2><p>₹ lakh, for the selected category</p><div id="bs"></div></div>
+<div class="card w"><h2>When each category sells</h2><p>₹ lakh by month. Darker means higher sales.</p><div class="scroll"><table class="heat" id="heat"></table></div></div>
+<div class="card w"><h2 id="sh"></h2><p>Reorder when days of stock left is less than the supplier's delivery time. Uses sales from all states.</p><div class="scroll"><table id="stock"></table></div></div>
+</div></main><div id="tip"></div>
+<script>
+const DATA=/*DATA*/null,M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],$=i=>document.getElementById(i);
+const uniq=k=>[...new Set(DATA.detail.map(d=>d[k]))].sort(),L=v=>(v/1e5).toFixed(1),sum=(a,k)=>a.reduce((t,d)=>t+d[k],0);
+for(const[id,k,all]of[["cat","category","All categories"],["st","state","All states"]]){$(id).innerHTML=`<option value="">${all}</option>`+uniq(k).map(v=>`<option>${v}</option>`).join("");$(id).onchange=draw}
+const pick=(c,s)=>DATA.detail.filter(d=>(!c||d.category===c)&&(!s||d.state===s));
+function bars(el,rows,key){const t=uniq(key).map(n=>[n,sum(rows.filter(d=>d[key]===n),"revenue")]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),m=t[0][1];
+ $(el).innerHTML=t.map(([n,v])=>`<div class="row" data-tip="${n}: ₹${L(v)} lakh"><span>${n}</span><span class="track"><i style="width:${100*v/m}%"></i></span><span>${L(v)}</span></div>`).join("")}
+function draw(){const c=$("cat").value,s=$("st").value,r=pick(c,s),n=sum(r,"orders");
+ $("k1").textContent="₹"+L(sum(r,"revenue"))+" lakh";$("k2").textContent=n.toLocaleString("en-IN");$("k3").textContent=(100*sum(r,"returned")/n).toFixed(1)+"%";$("k4").textContent=(100*sum(r,"cancelled")/n).toFixed(1)+"%";
+ const v=M.map((_,i)=>sum(r.filter(d=>d.month===i+1),"revenue")),mx=Math.max(...v),pk=v.indexOf(mx);$("lt").textContent=`Sales peak in ${M[pk]}`;
+ const step=[.1,.2,.5,1,2,5,10,20,50].find(q=>q*1e5*4>=mx)*1e5,top=step*4,X=i=>50+i*(1010/11),Y=q=>210-q/top*180;let g="";
+ for(let q=0;q<=4;q++)g+=`<line x1="50" x2="1060" y1="${Y(q*step)}" y2="${Y(q*step)}" stroke="var(--line)"/><text x="42" y="${Y(q*step)+4}" text-anchor="end">${+(q*step/1e5).toFixed(1)}</text>`;
+ $("line").innerHTML=`<svg viewBox="0 0 1090 240" role="img" aria-label="Monthly sales line chart">${g}<polyline fill="none" stroke="var(--bar)" stroke-width="2" points="${v.map((q,i)=>X(i)+","+Y(q)).join(" ")}"/>${v.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q)}" r="4" fill="var(--bar)" stroke="var(--card)" stroke-width="2"/><text x="${X(i)}" y="232" text-anchor="middle">${M[i]}</text><rect x="${X(i)-45}" y="10" width="90" height="205" fill="transparent" data-tip="${M[i]}: ₹${L(q)} lakh"/>`).join("")}<text x="${X(pk)}" y="${Y(mx)-10}" text-anchor="middle" style="fill:var(--ink);font-weight:600">₹${L(mx)} lakh</text></svg>`;
+ bars("bc",pick("",s),"category");bars("bs",pick(c,""),"state");
+ const cats=c?[c]:uniq("category"),grid=cats.map(k=>M.map((_,i)=>sum(r.filter(d=>d.category===k&&d.month===i+1),"revenue"))),hm=Math.max(...grid.flat()),ramp=["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#2370cd","#1b64be","#1757ac","#0f4a96"];
+ $("heat").innerHTML=`<tr><th>Category</th>${M.map(m=>`<th style="text-align:center">${m}</th>`).join("")}</tr>`+cats.map((k,a)=>`<tr><td>${k}</td>${grid[a].map((q,i)=>{const z=Math.min(9,Math.floor(q/hm*10));return`<td style="background:${ramp[z]};color:${z>5?"#fff":"#191919"}" data-tip="${k}, ${M[i]}: ₹${L(q)} lakh">${L(q)}</td>`}).join("")}</tr>`).join("");
+ const st=DATA.stock.filter(d=>!c||d.category===c),low=st.filter(d=>d.days_of_cover<d.lead_time_days).length;$("sh").textContent=`${low} of ${st.length} products need reordering now`;
+ $("stock").innerHTML="<tr><th>Product</th><th>Stock (units)</th><th>Sold per day</th><th>Days of stock left</th><th>Delivery time (days)</th><th>Action</th></tr>"+st.map(d=>{const w=d.days_of_cover<d.lead_time_days;return`<tr><td>${d.product}</td><td>${d.stock_units}</td><td>${d.daily_units.toFixed(1)}</td><td>${d.days_of_cover.toFixed(0)}</td><td>${d.lead_time_days}</td><td><span class="${w?"tag":"ok"}">${w?"Reorder now":"Enough stock"}</span></td></tr>`}).join("")}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]"),b=$("tip");if(!t){b.style.display="none";return}b.textContent=t.dataset.tip;b.style.display="block";b.style.left=Math.min(e.clientX+12,innerWidth-200)+"px";b.style.top=e.clientY+14+"px"});
+draw();
+</script></body></html>

@@ -1,0 +1,29 @@
+product_id,product,category,unit_price,lead_time_days,stock_units
+INS-01,Insecticides product 1,Insecticides,803,13,52
+INS-02,Insecticides product 2,Insecticides,761,19,51
+INS-03,Insecticides product 3,Insecticides,916,17,84
+INS-04,Insecticides product 4,Insecticides,443,18,34
+INS-05,Insecticides product 5,Insecticides,578,18,98
+INS-06,Insecticides product 6,Insecticides,831,16,62
+FUN-01,Fungicides product 1,Fungicides,547,20,31
+FUN-02,Fungicides product 2,Fungicides,914,7,141
+FUN-03,Fungicides product 3,Fungicides,871,8,28
+FUN-04,Fungicides product 4,Fungicides,954,21,168
+FUN-05,Fungicides product 5,Fungicides,527,14,83
+FUN-06,Fungicides product 6,Fungicides,502,7,76
+HER-01,Herbicides product 1,Herbicides,685,13,181
+HER-02,Herbicides product 2,Herbicides,504,11,57
+HER-03,Herbicides product 3,Herbicides,416,17,33
+HER-04,Herbicides product 4,Herbicides,434,14,36
+BIO-01,Bio-fertilizers product 1,Bio-fertilizers,427,16,135
+BIO-02,Bio-fertilizers product 2,Bio-fertilizers,378,17,202
+BIO-03,Bio-fertilizers product 3,Bio-fertilizers,569,20,85
+BIO-04,Bio-fertilizers product 4,Bio-fertilizers,522,11,20
+BIO-05,Bio-fertilizers product 5,Bio-fertilizers,335,18,73
+MIC-01,Micronutrients product 1,Micronutrients,467,18,81
+MIC-02,Micronutrients product 2,Micronutrients,508,14,73
+MIC-03,Micronutrients product 3,Micronutrients,283,15,68
+MIC-04,Micronutrients product 4,Micronutrients,468,19,58
+GRO-01,Growth regulators product 1,Growth regulators,914,15,126
+GRO-02,Growth regulators product 2,Growth regulators,779,18,63
+GRO-03,Growth regulators product 3,Growth regulators,445,11,43
