@@ -9,7 +9,7 @@ pd.read_csv("products.csv").to_sql("products", con, index=False)
 blocks = re.split(r"-- name: (\w+)\n", open("2_queries.sql", encoding="utf-8").read())[1:]
 results = {name: pd.read_sql(sql, con) for name, sql in zip(blocks[::2], blocks[1::2])}
 
-for name in ["kpis", "revenue_by_category", "revenue_by_state"]:
+for name in ["kpis", "revenue_by_category", "revenue_by_state", "top_products"]:
     print(f"\n{name}\n{results[name].to_string(index=False)}")
 stock = results["stock_cover"]
 print("\nProducts to reorder now (cover shorter than supplier lead time):",
