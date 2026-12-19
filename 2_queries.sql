@@ -32,3 +32,14 @@ FROM products p JOIN orders o USING (product_id)
 WHERE o.order_date >= '2025-12-02' AND o.status <> 'Cancelled'
 GROUP BY p.product_id
 ORDER BY days_of_cover - p.lead_time_days;
+
+
+-- name: top_products
+SELECT product, category, SUM(quantity) AS units_sold,
+       SUM(quantity*unit_price) AS revenue
+FROM orders JOIN products USING (product_id)
+WHERE status='Delivered'
+GROUP BY product_id
+ORDER BY revenue DESC
+LIMIT 10;
+
